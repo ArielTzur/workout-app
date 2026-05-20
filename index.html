@@ -1,0 +1,1458 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1117">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>תוכנית אימונים</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0d1117;
+      --panel: #161b22;
+      --ink: #f0f6fc;
+      --muted: #9da7b3;
+      --line: #30363d;
+      --accent: #2ea043;
+      --accent-strong: #238636;
+      --accent-soft: #10291a;
+      --field: #0d1117;
+      --danger: #ff7b72;
+      --shadow: 0 18px 42px rgba(0, 0, 0, 0.34);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Arial, "Noto Sans Hebrew", sans-serif;
+      line-height: 1.5;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    .app {
+      width: min(1180px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 22px 0 42px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+      padding: 18px 0 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 5vw, 48px);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-start;
+    }
+
+    button {
+      min-height: 42px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 9px 13px;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    button:hover {
+      background: var(--accent-strong);
+    }
+
+    button.secondary {
+      background: var(--panel);
+      border-color: var(--line);
+      color: var(--ink);
+    }
+
+    button.secondary:hover {
+      background: #21262d;
+    }
+
+    button.danger {
+      background: #25171a;
+      border-color: #6e2b2b;
+      color: var(--danger);
+    }
+
+    button.danger:hover {
+      background: #331d21;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 16px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .control-grid {
+      display: grid;
+      grid-template-columns: minmax(190px, 1fr) minmax(260px, 1.4fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      padding: 14px;
+    }
+
+    .timer-controls {
+      display: grid;
+      grid-template-columns: minmax(96px, 120px) 150px;
+      gap: 10px;
+      align-items: end;
+      justify-content: center;
+    }
+
+    .timer-controls input {
+      max-width: 120px;
+    }
+
+    .date-field {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .date-field input {
+      padding-inline-start: 92px;
+      cursor: pointer;
+    }
+
+    .date-day {
+      position: absolute;
+      top: 50%;
+      inset-inline-start: 10px;
+      transform: translateY(-50%);
+      color: var(--ink);
+      font-weight: 800;
+      pointer-events: none;
+    }
+
+    .motivation {
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .motivation-text {
+      margin: 0;
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .timer-display {
+      font-size: 34px;
+      font-weight: 800;
+      line-height: 1;
+      text-align: center;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--field);
+    }
+
+    .timer-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    label {
+      display: block;
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--field);
+      color: var(--ink);
+      padding: 10px 11px;
+      outline: none;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(46, 160, 67, 0.18);
+    }
+
+    textarea {
+      min-height: 42px;
+      resize: vertical;
+    }
+
+    .days {
+      display: grid;
+      gap: 14px;
+    }
+
+    .history {
+      margin-top: 22px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .history-header {
+      display: grid;
+      gap: 4px;
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+      background: #0f141b;
+    }
+
+    .history-header h2 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 10px;
+      padding: 14px;
+    }
+
+    .history-item {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #0d1117;
+    }
+
+    .history-item h3 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .history-meta {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .history-exercises {
+      margin: 0;
+      padding: 0 20px 0 0;
+    }
+
+    .history-exercises li {
+      margin: 7px 0;
+    }
+
+    .history-empty {
+      color: var(--muted);
+      padding: 16px;
+      text-align: center;
+    }
+
+    .set-log {
+      display: grid;
+      gap: 8px;
+      min-width: 230px;
+    }
+
+    .set-row {
+      display: grid;
+      grid-template-columns: 54px 1fr 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .set-number {
+      color: var(--muted);
+      font-size: 17px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .set-row input {
+      min-width: 0;
+      padding: 8px;
+    }
+
+    .previous-workout {
+      margin-top: 8px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #0f141b;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .library-panel {
+      margin-bottom: 16px;
+    }
+
+    .library-add {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .library-manage {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: end;
+      margin-top: 10px;
+    }
+
+    .day {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .day-header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+      background: var(--accent-soft);
+    }
+
+    .day-title {
+      display: grid;
+      grid-template-columns: minmax(130px, 180px) 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .day-name {
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .summary {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--line);
+      padding: 10px;
+      text-align: right;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: 800;
+      background: #0f141b;
+      text-align: center;
+    }
+
+    .exercise-picker {
+      position: relative;
+    }
+
+    .exercise-suggestions {
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      left: auto;
+      z-index: 20;
+      display: none;
+      width: 100%;
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #0f141b;
+      box-shadow: var(--shadow);
+      padding: 4px;
+    }
+
+    .exercise-suggestions.open {
+      display: grid;
+      gap: 4px;
+    }
+
+    .exercise-option {
+      width: 100%;
+      min-height: 36px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ink);
+      padding: 8px 10px;
+      text-align: right;
+      font-weight: 700;
+    }
+
+    .exercise-option:hover,
+    .exercise-option:focus,
+    .exercise-option.active {
+      background: #7dd3fc;
+      color: #082f49;
+      outline: none;
+    }
+
+    td:nth-child(1) {
+      width: 22%;
+    }
+
+    td:nth-child(2),
+    td:nth-child(3) {
+      width: 10%;
+    }
+
+    td:nth-child(4) {
+      width: 18%;
+    }
+
+    td:nth-child(6) {
+      width: 72px;
+    }
+
+    .small-input {
+      min-width: 72px;
+    }
+
+    .empty {
+      padding: 18px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .footer-note {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .version-badge {
+      display: inline-block;
+      margin-top: 8px;
+      color: #7dd3fc;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    @media (max-width: 760px) {
+      .app {
+        width: min(100% - 18px, 560px);
+        padding-top: 12px;
+      }
+
+      header,
+      .toolbar,
+      .control-grid,
+      .timer-controls,
+      .day-header,
+      .day-title {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        width: 100%;
+      }
+
+      .actions button,
+      .toolbar button {
+        flex: 1 1 140px;
+      }
+
+      .day-header .actions {
+        justify-content: stretch;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      table {
+        display: table;
+        min-width: 780px;
+        font-size: inherit;
+      }
+
+      thead {
+        display: table-header-group;
+      }
+
+      tbody {
+        display: table-row-group;
+        padding: 0;
+      }
+
+      tr {
+        display: table-row;
+        border: 0;
+        padding: 0;
+        background: transparent;
+      }
+
+      td {
+        display: table-cell;
+        border-bottom: 1px solid var(--line);
+        padding: 10px;
+      }
+
+      td::before {
+        content: "";
+        display: none;
+      }
+
+      th {
+        display: table-cell;
+        padding: 10px;
+        font-size: 18px;
+      }
+
+      input,
+      textarea,
+      select {
+        padding: 10px 11px;
+        font-size: inherit;
+      }
+
+      .set-log {
+        min-width: 0;
+      }
+
+      .set-row {
+        grid-template-columns: 58px 1fr 1fr;
+        gap: 6px;
+      }
+
+      .set-number {
+        font-size: 15px;
+      }
+
+      .previous-workout {
+        font-size: 12px;
+        padding: 6px;
+        max-height: 54px;
+        overflow: auto;
+      }
+
+      .library-add,
+      .library-manage {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .app {
+        width: 100%;
+        padding: 0;
+      }
+
+      .actions,
+      .toolbar,
+      .footer-note,
+      .history,
+      .remove-cell {
+        display: none;
+      }
+
+      .day {
+        box-shadow: none;
+        break-inside: avoid;
+        margin-bottom: 12px;
+      }
+
+      input,
+      textarea,
+      select {
+        border: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>תוכנית אימונים</h1>
+        <p class="subtitle">מלא תרגילים, סטים, חזרות, משקל לכל סט והערות. הנתונים נשמרים אוטומטית במכשיר.</p>
+      </div>
+      <div class="actions">
+        <button type="button" id="printBtn">הדפסה / PDF</button>
+        <button type="button" class="secondary" id="exportBtn">ייצוא</button>
+        <button type="button" class="danger" id="resetBtn">איפוס</button>
+      </div>
+    </header>
+
+    <section class="toolbar" aria-label="הוספת יום אימון">
+      <div>
+        <label for="daySelect">הוסף יום לתוכנית</label>
+        <select id="daySelect">
+          <option>ראשון</option>
+          <option>שני</option>
+          <option>שלישי</option>
+          <option>רביעי</option>
+          <option>חמישי</option>
+          <option>שישי</option>
+          <option>שבת</option>
+        </select>
+      </div>
+      <button type="button" id="addDayBtn">הוסף יום</button>
+    </section>
+
+    <section class="control-grid" aria-label="בחירת אימון וסטופר">
+      <div class="panel">
+        <label for="workoutDate">תאריך אימון</label>
+        <div class="date-field">
+          <input type="date" id="workoutDate">
+          <span class="date-day" id="activeDayLabel"></span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <label for="timerSeconds">סטופר מנוחה בשניות</label>
+        <div class="timer-controls">
+          <input type="number" id="timerSeconds" min="5" step="5" value="90">
+          <div class="timer-display" id="timerDisplay">01:30</div>
+        </div>
+        <div class="timer-buttons">
+          <button type="button" id="timerStart">התחל</button>
+          <button type="button" class="secondary" id="timerPause">עצור</button>
+          <button type="button" class="secondary" id="timerReset">איפוס</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel motivation" aria-label="משפט מוטיבציה">
+      <p class="motivation-text" id="motivationText"></p>
+    </section>
+
+    <section class="panel library-panel" aria-label="רשימת תרגילים">
+      <label for="exerciseLibraryInput">הוסף תרגיל למאגר</label>
+      <div class="library-add">
+        <input id="exerciseLibraryInput" placeholder="לדוגמה: לחיצת חזה">
+        <button type="button" id="saveExerciseLibrary">הוסף</button>
+      </div>
+      <div class="library-manage">
+        <select id="exerciseLibrarySelect" aria-label="בחר תרגיל למחיקה"></select>
+        <button type="button" class="danger" id="deleteExerciseFromLibrary">מחק</button>
+      </div>
+      <datalist id="exerciseOptions"></datalist>
+    </section>
+
+    <section class="days" id="days"></section>
+
+    <section class="history" aria-label="אימונים קודמים">
+      <div class="history-header">
+        <h2>יומן אימונים לפי תאריך</h2>
+        <label for="historyDate">בחר תאריך לצפייה</label>
+        <input type="date" id="historyDate">
+        <p class="subtitle">כאן תראה רק אימונים ששמרת בתאריך שבחרת.</p>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </section>
+
+    <p class="footer-note">טיפ קטן: אחרי שמילאת, השתמש ב"הדפסה / PDF" כדי לשמור עותק בפלאפון.</p>
+  </main>
+
+  <template id="dayTemplate">
+    <article class="day">
+      <div class="day-header">
+        <div class="day-title">
+          <input class="day-name-input" aria-label="שם יום">
+          <input class="day-focus-input" aria-label="מוקד האימון" placeholder="לדוגמה: רגליים, חזה, יד אחורית ובטן">
+        </div>
+        <div class="actions">
+          <button type="button" class="save-workout">שמור אימון</button>
+          <button type="button" class="secondary add-exercise">הוסף תרגיל</button>
+          <button type="button" class="danger remove-day">מחק יום</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>תרגיל</th>
+              <th>סטים</th>
+              <th>חזרות</th>
+              <th>סטים בפועל</th>
+              <th>הערות</th>
+              <th class="remove-cell">מחיקה</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </article>
+  </template>
+
+  <template id="exerciseTemplate">
+    <tr>
+      <td data-label="תרגיל">
+        <div class="exercise-picker">
+          <input aria-label="תרגיל" placeholder="שם התרגיל" autocomplete="off">
+          <div class="exercise-suggestions" role="listbox"></div>
+        </div>
+        <div class="previous-workout">בחר תרגיל כדי לראות אימון קודם.</div>
+      </td>
+      <td data-label="סטים"><input class="small-input" aria-label="סטים" inputmode="numeric" placeholder="3"></td>
+      <td data-label="חזרות"><input class="small-input" aria-label="חזרות" placeholder="8-12"></td>
+      <td data-label="סטים בפועל"><div class="set-log"></div></td>
+      <td data-label="הערות"><textarea aria-label="הערות" placeholder="מנוחה, טכניקה, קצב..."></textarea></td>
+      <td class="remove-cell" data-label="מחיקה"><button type="button" class="danger remove-exercise">מחק</button></td>
+    </tr>
+  </template>
+
+  <script>
+    const storageKey = "workoutPlanner.v1";
+    const historyKey = "workoutPlanner.history.v1";
+    const exerciseLibraryKey = "workoutPlanner.exerciseLibrary.v1";
+    const dayNames = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
+    const motivationMessages = [
+      "סט אחד טוב יותר מלא לעשות בכלל.",
+      "תתמקד בחזרה הבאה, לא בכל האימון.",
+      "טכניקה נקייה היום, כוח גדול מחר.",
+      "אתה לא צריך מושלם, אתה צריך עקבי.",
+      "עוד סט קטן, עוד צעד קדימה.",
+      "המשקל חשוב, אבל השליטה חשובה יותר.",
+      "תגיע, תתחמם, תן עבודה."
+    ];
+    const defaultPlan = [
+      { day: "ראשון", focus: "רגליים, חזה, יד אחורית ובטן", exercises: blankExercises(6) },
+      { day: "שני", focus: "גב, כתפיים ויד קדמית", exercises: blankExercises(6) },
+      { day: "רביעי", focus: "רגליים, חזה, יד אחורית ובטן", exercises: blankExercises(6) },
+      { day: "חמישי", focus: "גב, כתפיים ויד קדמית", exercises: blankExercises(6) }
+    ];
+
+    const daysEl = document.querySelector("#days");
+    const historyListEl = document.querySelector("#historyList");
+    const workoutDateInput = document.querySelector("#workoutDate");
+    const historyDateInput = document.querySelector("#historyDate");
+    const activeDayLabel = document.querySelector("#activeDayLabel");
+    const dayTemplate = document.querySelector("#dayTemplate");
+    const exerciseTemplate = document.querySelector("#exerciseTemplate");
+    const daySelect = document.querySelector("#daySelect");
+    const timerSecondsInput = document.querySelector("#timerSeconds");
+    const timerDisplay = document.querySelector("#timerDisplay");
+    const motivationText = document.querySelector("#motivationText");
+    const exerciseLibraryInput = document.querySelector("#exerciseLibraryInput");
+    const exerciseOptions = document.querySelector("#exerciseOptions");
+    const exerciseLibrarySelect = document.querySelector("#exerciseLibrarySelect");
+
+    let plan = loadPlan();
+    let history = loadHistory();
+    let exerciseLibrary = loadExerciseLibrary();
+    let selectedDate = todayKey();
+    let timerTotal = Number(timerSecondsInput.value) || 90;
+    let timerLeft = timerTotal;
+    let timerId = null;
+
+    workoutDateInput.value = selectedDate;
+    historyDateInput.value = selectedDate;
+    renderExerciseOptions();
+    rotateMotivation();
+    window.setInterval(rotateMotivation, 180000);
+    updateTimerDisplay();
+    render();
+    renderHistory();
+
+    document.querySelectorAll(".date-field").forEach((field) => {
+      const input = field.querySelector('input[type="date"]');
+      field.addEventListener("click", () => openDatePicker(input));
+      input.addEventListener("click", () => openDatePicker(input));
+      input.addEventListener("focus", () => openDatePicker(input));
+    });
+
+    workoutDateInput.addEventListener("input", () => {
+      selectedDate = workoutDateInput.value || todayKey();
+      historyDateInput.value = selectedDate;
+      render();
+      renderHistory();
+    });
+
+    historyDateInput.addEventListener("input", renderHistory);
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest(".exercise-picker")) {
+        closeExerciseSuggestions();
+      }
+    });
+
+    document.querySelector("#addDayBtn").addEventListener("click", () => {
+      plan.push({ day: daySelect.value, focus: "", exercises: blankExercises(4) });
+      saveAndRender();
+    });
+
+    document.querySelector("#printBtn").addEventListener("click", () => window.print());
+
+    document.querySelector("#exportBtn").addEventListener("click", async () => {
+      const text = buildExportText();
+      try {
+        await navigator.clipboard.writeText(text);
+        alert("האימון שמוצג הועתק ללוח.");
+      } catch {
+        alert(text);
+      }
+    });
+
+    document.querySelector("#resetBtn").addEventListener("click", () => {
+      if (!confirm("לאפס את התוכנית הפעילה? אימונים קודמים ששמרת לא יימחקו.")) return;
+      plan = structuredClone(defaultPlan);
+      saveAndRender();
+    });
+
+    timerSecondsInput.addEventListener("input", resetTimer);
+    document.querySelector("#timerStart").addEventListener("click", startTimer);
+    document.querySelector("#timerPause").addEventListener("click", pauseTimer);
+    document.querySelector("#timerReset").addEventListener("click", resetTimer);
+    document.querySelector("#saveExerciseLibrary").addEventListener("click", saveExerciseLibrary);
+    document.querySelector("#deleteExerciseFromLibrary").addEventListener("click", deleteExerciseFromLibrary);
+    exerciseLibraryInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        saveExerciseLibrary();
+      }
+    });
+
+    function blankExercises(amount) {
+      return Array.from({ length: amount }, () => ({
+        name: "",
+        sets: "",
+        reps: "",
+        performedSets: [],
+        notes: ""
+      }));
+    }
+
+    function openDatePicker(input) {
+      if (!input) return;
+      input.focus();
+      if (typeof input.showPicker === "function") {
+        try {
+          input.showPicker();
+        } catch {
+          // Some browsers only allow opening the picker from direct user taps.
+        }
+      }
+    }
+
+    function todayKey() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const day = String(now.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function dayNameForDate(dateKey) {
+      const date = new Date(`${dateKey}T12:00:00`);
+      return dayNames[date.getDay()];
+    }
+
+    function loadPlan() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(storageKey));
+        return Array.isArray(stored) && stored.length ? normalizePlan(stored) : structuredClone(defaultPlan);
+      } catch {
+        return structuredClone(defaultPlan);
+      }
+    }
+
+    function loadHistory() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(historyKey));
+        return Array.isArray(stored) ? stored.map(normalizeHistoryEntry) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function loadExerciseLibrary() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(exerciseLibraryKey));
+        return Array.isArray(stored) ? stored : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveExerciseLibrary() {
+      const name = exerciseLibraryInput.value.trim();
+      if (!name) return;
+      if (!exerciseLibrary.includes(name)) {
+        exerciseLibrary.push(name);
+        exerciseLibrary.sort((a, b) => a.localeCompare(b, "he"));
+      }
+      localStorage.setItem(exerciseLibraryKey, JSON.stringify(exerciseLibrary));
+      exerciseLibraryInput.value = "";
+      renderExerciseOptions();
+      alert("התרגיל נוסף למאגר.");
+    }
+
+    function renderExerciseOptions() {
+      exerciseOptions.textContent = "";
+      exerciseLibrarySelect.textContent = "";
+
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "בחר תרגיל למחיקה";
+      exerciseLibrarySelect.append(placeholder);
+
+      exerciseLibrary.forEach((name) => {
+        const option = document.createElement("option");
+        option.value = name;
+        exerciseOptions.append(option);
+
+        const selectOption = document.createElement("option");
+        selectOption.value = name;
+        selectOption.textContent = name;
+        exerciseLibrarySelect.append(selectOption);
+      });
+    }
+
+    function deleteExerciseFromLibrary() {
+      const name = exerciseLibrarySelect.value;
+      if (!name) {
+        alert("בחר תרגיל למחיקה.");
+        return;
+      }
+
+      if (!confirm(`למחוק את "${name}" מהמאגר?`)) return;
+      exerciseLibrary = exerciseLibrary.filter((exerciseName) => exerciseName !== name);
+      localStorage.setItem(exerciseLibraryKey, JSON.stringify(exerciseLibrary));
+      renderExerciseOptions();
+    }
+
+    function normalizeHistoryEntry(entry) {
+      return {
+        id: entry.id || Date.now(),
+        savedAt: entry.savedAt || new Date().toISOString(),
+        workoutDate: entry.workoutDate || String(entry.savedAt || "").slice(0, 10) || todayKey(),
+        workout: normalizePlan([entry.workout || {}])[0]
+      };
+    }
+
+    function normalizePlan(rawPlan) {
+      return rawPlan.map((dayPlan) => ({
+        day: dayPlan.day || "",
+        focus: dayPlan.focus || "",
+        exercises: Array.isArray(dayPlan.exercises)
+          ? dayPlan.exercises.map((exercise) => ({
+              name: exercise.name || "",
+              sets: exercise.sets || "",
+              reps: exercise.reps || "",
+              performedSets: normalizePerformedSets(exercise),
+              notes: exercise.notes || ""
+            }))
+          : blankExercises(4)
+      }));
+    }
+
+    function normalizePerformedSets(exercise) {
+      if (Array.isArray(exercise.performedSets)) {
+        return exercise.performedSets.map((set) => ({
+          reps: set.reps || "",
+          weight: set.weight || ""
+        }));
+      }
+
+      const oldText = exercise.setWeights || exercise.weight || "";
+      if (!oldText) return [];
+
+      return String(oldText).split(/\n+/).filter(Boolean).map((line) => ({
+        reps: "",
+        weight: line.replace(/^סט\s*\d+\s*:\s*/i, "")
+      }));
+    }
+
+    function saveAndRender() {
+      save();
+      render();
+    }
+
+    function save() {
+      localStorage.setItem(storageKey, JSON.stringify(plan));
+    }
+
+    function saveHistory() {
+      localStorage.setItem(historyKey, JSON.stringify(history));
+    }
+
+    function render() {
+      daysEl.textContent = "";
+      const activeDay = dayNameForDate(selectedDate);
+      const activeIndexes = plan
+        .map((dayPlan, index) => ({ dayPlan, index }))
+        .filter((item) => item.dayPlan.day.trim() === activeDay);
+
+      activeDayLabel.textContent = `יום ${activeDay}`;
+
+      if (!activeIndexes.length) {
+        const empty = document.createElement("div");
+        empty.className = "day empty";
+        empty.textContent = `אין אימון מתוכנן ליום ${activeDay}.`;
+        daysEl.append(empty);
+        return;
+      }
+
+      activeIndexes.forEach(({ dayPlan, index }) => renderDay(dayPlan, index));
+    }
+
+    function renderDay(dayPlan, dayIndex) {
+      const dayNode = dayTemplate.content.firstElementChild.cloneNode(true);
+      const dayNameInput = dayNode.querySelector(".day-name-input");
+      const dayFocusInput = dayNode.querySelector(".day-focus-input");
+      const tbody = dayNode.querySelector("tbody");
+
+      dayNameInput.value = dayPlan.day;
+      dayFocusInput.value = dayPlan.focus;
+
+      dayNameInput.addEventListener("input", () => {
+        plan[dayIndex].day = dayNameInput.value;
+        save();
+      });
+
+      dayFocusInput.addEventListener("input", () => {
+        plan[dayIndex].focus = dayFocusInput.value;
+        save();
+      });
+
+      dayNode.querySelector(".save-workout").addEventListener("click", () => saveWorkout(dayIndex));
+
+      dayNode.querySelector(".add-exercise").addEventListener("click", () => {
+        plan[dayIndex].exercises.push(blankExercises(1)[0]);
+        saveAndRender();
+      });
+
+      dayNode.querySelector(".remove-day").addEventListener("click", () => {
+        if (!confirm("למחוק את היום הזה מהתוכנית?")) return;
+        plan.splice(dayIndex, 1);
+        saveAndRender();
+      });
+
+      dayPlan.exercises.forEach((exercise, exerciseIndex) => {
+        const row = exerciseTemplate.content.firstElementChild.cloneNode(true);
+        const textInputs = row.querySelectorAll("input");
+        const exerciseInput = textInputs[0];
+        const setsInput = textInputs[1];
+        const repsInput = textInputs[2];
+        const notesInput = row.querySelector("textarea");
+        const setLogEl = row.querySelector(".set-log");
+        const previousEl = row.querySelector(".previous-workout");
+        const suggestionsEl = row.querySelector(".exercise-suggestions");
+
+        exerciseInput.value = exercise.name || "";
+        setsInput.value = exercise.sets || "";
+        repsInput.value = exercise.reps || "";
+        notesInput.value = exercise.notes || "";
+
+        exerciseInput.addEventListener("input", () => {
+          exercise.name = exerciseInput.value;
+          renderExerciseSuggestions(suggestionsEl, exerciseInput, exercise, previousEl, true);
+          renderPreviousWorkout(previousEl, exercise.name);
+          save();
+        });
+
+        exerciseInput.addEventListener("focus", () => {
+          renderExerciseSuggestions(suggestionsEl, exerciseInput, exercise, previousEl, false);
+        });
+
+        exerciseInput.addEventListener("click", () => {
+          renderExerciseSuggestions(suggestionsEl, exerciseInput, exercise, previousEl, false);
+        });
+
+        setsInput.addEventListener("input", () => {
+          exercise.sets = setsInput.value;
+          syncPerformedSets(exercise);
+          renderSetLog(setLogEl, exercise);
+          save();
+        });
+
+        repsInput.addEventListener("input", () => {
+          exercise.reps = repsInput.value;
+          save();
+        });
+
+        notesInput.addEventListener("input", () => {
+          exercise.notes = notesInput.value;
+          save();
+        });
+
+        syncPerformedSets(exercise);
+        renderSetLog(setLogEl, exercise);
+        renderPreviousWorkout(previousEl, exercise.name);
+
+        row.querySelector(".remove-exercise").addEventListener("click", () => {
+          plan[dayIndex].exercises.splice(exerciseIndex, 1);
+          saveAndRender();
+        });
+
+        tbody.append(row);
+      });
+
+      daysEl.append(dayNode);
+    }
+
+    function renderExerciseSuggestions(container, input, exercise, previousEl, shouldFilter = true) {
+      container.textContent = "";
+      const query = input.value.trim().toLowerCase();
+      const options = exerciseLibrary
+        .filter((name) => !shouldFilter || !query || name.toLowerCase().includes(query))
+        .slice(0, 30);
+
+      if (!options.length) {
+        container.classList.remove("open");
+        return;
+      }
+
+      options.forEach((name) => {
+        const option = document.createElement("button");
+        option.type = "button";
+        option.className = "exercise-option";
+        option.textContent = name;
+        option.addEventListener("pointerdown", (event) => {
+          event.preventDefault();
+          input.value = name;
+          exercise.name = name;
+          renderPreviousWorkout(previousEl, exercise.name);
+          save();
+          closeExerciseSuggestions();
+        });
+        container.append(option);
+      });
+
+      container.classList.add("open");
+    }
+
+    function closeExerciseSuggestions() {
+      document.querySelectorAll(".exercise-suggestions.open").forEach((list) => {
+        list.classList.remove("open");
+      });
+    }
+
+    function syncPerformedSets(exercise) {
+      const count = Math.max(0, Number.parseInt(exercise.sets, 10) || 0);
+      exercise.performedSets = Array.isArray(exercise.performedSets) ? exercise.performedSets : [];
+
+      while (exercise.performedSets.length < count) {
+        exercise.performedSets.push({ reps: "", weight: "" });
+      }
+
+      if (exercise.performedSets.length > count) {
+        exercise.performedSets.length = count;
+      }
+    }
+
+    function renderSetLog(container, exercise) {
+      container.textContent = "";
+
+      if (!exercise.performedSets.length) {
+        const hint = document.createElement("div");
+        hint.className = "history-meta";
+        hint.textContent = "כתוב מספר סטים כדי לפתוח שורות לכל סט.";
+        container.append(hint);
+        return;
+      }
+
+      exercise.performedSets.forEach((set, setIndex) => {
+        const row = document.createElement("div");
+        row.className = "set-row";
+
+        const label = document.createElement("span");
+        label.className = "set-number";
+        label.textContent = `סט ${setIndex + 1}`;
+
+        const reps = document.createElement("input");
+        reps.placeholder = "חזרות";
+        reps.inputMode = "numeric";
+        reps.value = set.reps || "";
+        reps.setAttribute("aria-label", `חזרות סט ${setIndex + 1}`);
+        reps.addEventListener("input", () => {
+          set.reps = reps.value;
+          save();
+        });
+
+        const weight = document.createElement("input");
+        weight.placeholder = "משקל";
+        weight.inputMode = "decimal";
+        weight.value = set.weight || "";
+        weight.setAttribute("aria-label", `משקל סט ${setIndex + 1}`);
+        weight.addEventListener("input", () => {
+          set.weight = weight.value;
+          save();
+        });
+
+        row.append(label, reps, weight);
+        container.append(row);
+      });
+    }
+
+    function renderPreviousWorkout(container, exerciseName) {
+      const previous = findPreviousExercise(exerciseName);
+
+      if (!previous) {
+        container.textContent = exerciseName ? "אין אימון קודם לתרגיל הזה." : "בחר תרגיל כדי לראות אימון קודם.";
+        return;
+      }
+
+      container.textContent = `אימון קודם (${previous.date}): ${exerciseSummary(previous.exercise)}`;
+    }
+
+    function findPreviousExercise(exerciseName) {
+      const wanted = (exerciseName || "").trim().toLowerCase();
+      if (!wanted) return null;
+
+      const sortedHistory = [...history].sort((a, b) => {
+        const dateCompare = String(b.workoutDate).localeCompare(String(a.workoutDate));
+        if (dateCompare) return dateCompare;
+        return String(b.savedAt).localeCompare(String(a.savedAt));
+      });
+
+      for (const entry of sortedHistory) {
+        if (!entry.workoutDate || entry.workoutDate >= selectedDate) continue;
+        const match = (entry.workout.exercises || []).find((exercise) =>
+          (exercise.name || "").trim().toLowerCase() === wanted && hasExerciseContent(exercise)
+        );
+        if (match) return { date: entry.workoutDate, exercise: match };
+      }
+
+      return null;
+    }
+
+    function saveWorkout(dayIndex) {
+      const dayPlan = structuredClone(plan[dayIndex]);
+      const hasContent = dayPlan.exercises.some((exercise) =>
+        exercise.name || exercise.sets || exercise.reps || exercise.notes ||
+        (exercise.performedSets || []).some((set) => set.reps || set.weight)
+      );
+
+      if (!hasContent) {
+        alert("אין עדיין נתונים לשמור באימון הזה.");
+        return;
+      }
+
+      history.unshift({
+        id: Date.now(),
+        savedAt: new Date().toISOString(),
+        workoutDate: selectedDate,
+        workout: dayPlan
+      });
+
+      saveHistory();
+      historyDateInput.value = selectedDate;
+      renderHistory();
+      alert("האימון נשמר ביומן לפי התאריך שבחרת.");
+    }
+
+    function renderHistory() {
+      historyListEl.textContent = "";
+      const dateKey = historyDateInput.value || selectedDate;
+      const entries = history.filter((entry) => entry.workoutDate === dateKey);
+
+      if (!entries.length) {
+        const empty = document.createElement("div");
+        empty.className = "history-empty";
+        empty.textContent = "אין אימון שמור בתאריך הזה.";
+        historyListEl.append(empty);
+        return;
+      }
+
+      entries.forEach((entry) => {
+        const item = document.createElement("article");
+        item.className = "history-item";
+
+        const title = document.createElement("h3");
+        title.textContent = `${entry.workout.day}${entry.workout.focus ? " - " + entry.workout.focus : ""}`;
+
+        const meta = document.createElement("p");
+        meta.className = "history-meta";
+        meta.textContent = `תאריך אימון: ${entry.workoutDate} | נשמר: ${new Date(entry.savedAt).toLocaleString("he-IL")}`;
+
+        const list = document.createElement("ol");
+        list.className = "history-exercises";
+
+        entry.workout.exercises
+          .filter(hasExerciseContent)
+          .forEach((exercise) => {
+            const line = document.createElement("li");
+            line.textContent = exerciseSummary(exercise);
+            list.append(line);
+          });
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "danger";
+        deleteBtn.textContent = "מחק מהיומן";
+        deleteBtn.addEventListener("click", () => {
+          if (!confirm("למחוק את האימון השמור הזה?")) return;
+          history = history.filter((itemEntry) => itemEntry.id !== entry.id);
+          saveHistory();
+          renderHistory();
+        });
+
+        actions.append(deleteBtn);
+        item.append(title, meta, list, actions);
+        historyListEl.append(item);
+      });
+    }
+
+    function hasExerciseContent(exercise) {
+      return exercise.name || exercise.sets || exercise.reps || exercise.notes ||
+        (exercise.performedSets || []).some((set) => set.reps || set.weight);
+    }
+
+    function exerciseSummary(exercise) {
+      const setsText = (exercise.performedSets || [])
+        .map((set, index) => `סט ${index + 1}: ${set.reps || "-"} חזרות, ${set.weight || "-"} ק״ג`)
+        .join(" | ");
+
+      return [
+        exercise.name || "תרגיל",
+        exercise.sets ? `${exercise.sets} סטים` : "",
+        exercise.reps ? `יעד: ${exercise.reps} חזרות` : "",
+        setsText,
+        exercise.notes ? `הערות: ${exercise.notes}` : ""
+      ].filter(Boolean).join(" | ");
+    }
+
+    function buildExportText() {
+      const activeDay = dayNameForDate(selectedDate);
+      const activePlans = plan.filter((dayPlan) => dayPlan.day.trim() === activeDay);
+
+      return activePlans.map((dayPlan) => {
+        const title = `${selectedDate} | ${dayPlan.day}${dayPlan.focus ? " - " + dayPlan.focus : ""}`;
+        const exercises = dayPlan.exercises
+          .filter(hasExerciseContent)
+          .map((exercise, index) => `${index + 1}. ${exerciseSummary(exercise)}`);
+
+        return [title, ...exercises].join("\n");
+      }).join("\n\n");
+    }
+
+    function startTimer() {
+      if (timerId) return;
+      if (timerLeft <= 0) resetTimer();
+      timerId = window.setInterval(() => {
+        timerLeft -= 1;
+        updateTimerDisplay();
+        if (timerLeft <= 0) finishTimer();
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      window.clearInterval(timerId);
+      timerId = null;
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      timerTotal = Math.max(5, Number.parseInt(timerSecondsInput.value, 10) || 90);
+      timerLeft = timerTotal;
+      updateTimerDisplay();
+    }
+
+    function finishTimer() {
+      pauseTimer();
+      timerLeft = 0;
+      updateTimerDisplay();
+      if ("vibrate" in navigator) {
+        navigator.vibrate([500, 200, 500, 200, 800]);
+      }
+      alert("זמן המנוחה נגמר.");
+    }
+
+    function updateTimerDisplay() {
+      const minutes = Math.floor(timerLeft / 60);
+      const seconds = timerLeft % 60;
+      timerDisplay.textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+    }
+
+    function rotateMotivation() {
+      const index = Math.floor(Math.random() * motivationMessages.length);
+      motivationText.textContent = motivationMessages[index];
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
